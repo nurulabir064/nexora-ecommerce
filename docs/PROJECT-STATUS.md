@@ -1,3 +1,47 @@
+# Current verified evidence — 28 November 2026 (supersedes older status notes below)
+
+This is a read-only evidence update based on the public GitHub repository, its source files, pull-request metadata and GitHub Actions job logs. It is **not** a claim that the deployed service or live database was tested.
+
+## Repository and source of truth
+- Repository: [nurulabir064/nexora-ecommerce](https://github.com/nurulabir064/nexora-ecommerce) (public; default branch `main`).
+- Latest `main` commit inspected: `9a7aea3feac2b8ad49cafefe4bc1217689adb69b` (20 Nov 2026, 06:36 UTC; reverts an accidental preview helper).
+- Root `package-lock.json` is present (lockfile v3); CI installs with `npm ci`.
+- Do not confuse this e-commerce repository with the separate `nurulabir064/nexora-restaurant` repository.
+
+## Verified GitHub Actions evidence
+- Main commit `9a7aea3`: [run 44689008906](https://github.com/nurulabir064/nexora-ecommerce/actions/runs/44689008906) completed successfully. Job steps for dependency install, production dependency audit, tests and frontend production build all succeeded; test log reports **11 passed, 0 failed** and production audit reports **0 vulnerabilities**.
+- PR #2 `test/admin-api-access-coverage`: [run 44398867235](https://github.com/nurulabir064/nexora-ecommerce/actions/runs/44398867235) completed successfully; test log reports **15 passed, 0 failed**. PR #2 remains open and unmerged.
+- PR #4 `feat/customization-draft-save-export`: [run 44689582244](https://github.com/nurulabir064/nexora-ecommerce/actions/runs/44689582244) completed successfully; test log reports **22 passed, 0 failed**, production audit reports **0 vulnerabilities**, and frontend build succeeded. PR #4 remains open and draft.
+- These test counts belong to different commits/branches. They must not be added together or described as the main-branch test count.
+- Logs include a Node.js `punycode` deprecation warning and a GitHub Actions warning that `actions/checkout@v4` and `actions/setup-node@v4` target Node.js 20, which is deprecated on the runner. These warnings did not fail the cited runs.
+
+## Pull-request state
+- PR #2: open, not merged; adds HTTP-level admin API access-control coverage.
+- PR #3: open, draft; adds the local-only customization studio preview.
+- PR #4: open, draft; adds local save/import/export and applied browser preview. Its description says it supersedes PR #3; it does not make PR #3 disappear automatically. Review and close/consolidate #3 only after comparing the final diff.
+- No PR is reported as merged unless GitHub metadata says `merged=true`.
+
+## Source-level implementation (not runtime proof)
+- React/Vite/Tailwind storefront, Express 5 API and Mongoose models are present.
+- Main source contains customer authentication, role checks, Zod request validation, HttpOnly JWT session cookies, CSRF middleware, Helmet and rate limiting.
+- COD order creation recalculates totals on the server, conditionally decrements stock, increments coupon use, creates the order and clears the cart inside a MongoDB transaction. The order model has a per-user unique idempotency-key index. Transaction behavior still needs a replica-set-backed integration test.
+- The standalone `demo/` checkout is explicitly non-functional; the React checkout has an API-backed source implementation but is not yet proven by an end-to-end browser/database run.
+- In `StoreContext.jsx`, failed initial account sync keeps `syncReady=false`; later cart and wishlist writes currently swallow errors with empty catches. Add visible sync state/retry and test overlapping updates.
+- In `StorePages.jsx`, shop search/sort controls do not have explicit labels and category filter buttons do not expose selected state (for example `aria-pressed`). Admin product fields use placeholders rather than associated visible labels. These are source-review findings; no screen-reader or keyboard audit has been run.
+
+## Hosting and database status
+- `render.yaml` declares a Render web service named `nexora-store`, region `singapore`, plan `free`, health path `/api/health`, Node `26.13.1`, and private variables `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`; JWT and CSRF secrets are configured for generation.
+- A Blueprint declaration is **not** evidence that a Render service is connected, deployed, running or configured correctly. No current Render dashboard/log/secret evidence was available during this review.
+- The exact public URL and `GET /api/health` response were not verified in this run. The execution environment could not resolve the supplied `nexora-store-disp.onrender.com` hostname, so that failure is inconclusive about the service itself.
+- MongoDB Atlas project `NEXORA` and cluster `nexora-cluster` were verified through the connected Atlas integration on 28 Nov: cluster is unpaused, on AWS `AP_SOUTHEAST_1`, and its standard connection metadata includes a replica-set configuration. The `nexora` database is reachable through the Atlas integration and contains 8 collections. Read-only counts: users 1, products 8, categories 5, carts 1, wishlists 0, orders 0, coupons 0, reviews 0. This verifies Atlas-side reachability and provisioned data, **not** that the Render service is using the same URI or can authenticate. No checkout transaction was executed.
+- Atlas DB user `nexora_app` has `readWrite` on database `nexora`. The project IP access list currently contains `0.0.0.0/0` with comment `NEXORA Render temporary access; restrict later`. This permits connections from any IPv4 address and is a security risk; restrict it to the hosting provider's required outbound IP ranges when confirmed. Atlas currently reports no open alerts.
+- Historical Render/Atlas authentication errors must be rechecked in current Render logs before treating them as current.
+
+## Release decision
+**Not production-ready.** CI evidence is positive, but deployment/database connectivity, API/database integration, full customer/admin browser flows, responsive QA and accessibility checks remain unverified. Do not accept real orders or payments until these gates pass.
+
+---
+
 # NEXORA — Verified project status
 
 Last source inspection: 14 November 2026. This is a source-code review, not a successful production deployment or end-to-end test report.
