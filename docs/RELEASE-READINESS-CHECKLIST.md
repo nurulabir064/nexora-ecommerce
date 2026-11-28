@@ -1,3 +1,25 @@
+# Current release evidence — 28 November 2026 (supersedes older environment snapshots)
+
+- [x] Public GitHub repository and `main` commit verified: `9a7aea3feac2b8ad49cafefe4bc1217689adb69b` (20 Nov 2026).
+- [x] Root `package-lock.json` exists; GitHub Actions uses `npm ci`.
+- [x] Main CI run [44689008906](https://github.com/nurulabir064/nexora-ecommerce/actions/runs/44689008906): dependency install, production audit, 11 tests (11 passed / 0 failed), frontend build all succeeded.
+- [x] PR #2 CI run [44398867235](https://github.com/nurulabir064/nexora-ecommerce/actions/runs/44398867235): 15 tests passed / 0 failed. PR remains open and unmerged.
+- [x] PR #4 CI run [44689582244](https://github.com/nurulabir064/nexora-ecommerce/actions/runs/44689582244): 22 tests passed / 0 failed, production audit and frontend build succeeded. PR remains open and draft.
+- [ ] Do not combine test counts across branches; do not describe PR #2/#4 tests as main-branch tests.
+- [ ] Review/consolidate open draft PR #3 against PR #4; #4 says it supersedes #3, but both remain open.
+- [ ] Connect/inspect the actual Render service and verify its current deployment, environment-variable presence (without exposing values), logs and public URL.
+- [ ] Verify Atlas authentication and `GET /api/health` returns HTTP 200 with `database: connected`.
+- [ ] Run API/database integration tests against a disposable replica-set-enabled MongoDB database, including rollback, concurrent stock reservation, idempotent retry and one-time cancellation restoration.
+- [ ] Run browser QA on desktop and mobile for guest browsing/cart, registration/login, guest cart merge, COD checkout, order history and admin workflows.
+- [ ] Fix cart/wishlist sync silent failures and add retry/visible status.
+- [ ] Add accessible names to shop search/sort and admin form fields; expose category filter selected state; run keyboard and screen-reader checks.
+- [ ] Verify Save/Import/Export and applied local customization preview in a real browser before merging PR #4.
+- [ ] Keep the project not production-ready until all critical runtime, security, data-integrity and browser acceptance checks pass.
+
+**Important:** CI success verifies only the workflow steps on the specific commit/PR. It does not prove Render deployment, MongoDB connectivity, browser behavior or production readiness.
+
+---
+
 # NEXORA Release Readiness Checklist
 
 This checklist separates source implementation from verified runtime and release evidence. A checked source item does not imply a successful browser test or production deployment.
